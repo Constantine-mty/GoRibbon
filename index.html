@@ -3,338 +3,144 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GO Web Components Lab</title>
+    <title>GO Annotation Ribbon Multi-Gene Query</title>
     <meta
       name="description"
-      content="A live gallery for every Gene Ontology Web Component, including GO Annotation Ribbon and GO-CAM Viewer components."
+      content="A practical multi-gene Gene Ontology Ribbon page using the official go-annotation-ribbon web component."
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./ribbon-multigene.css" />
     <script
       type="module"
       src="https://unpkg.com/@geneontology/web-components@1"
     ></script>
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./ribbon-multigene.js"></script>
   </head>
   <body>
-    <div class="app-shell">
-      <header class="masthead">
+    <main class="ribbon-app">
+      <header class="page-header">
         <div>
-          <p class="section-kicker">Gene Ontology Web Components</p>
-          <h1>GO Web Components Lab</h1>
-          <p class="masthead__copy">
-            一个集中展示页，用同一组输入实时预览 Gene Ontology 官方 Web
-            Components 中的全部组件。
+          <p class="eyebrow">GO Annotation</p>
+          <h1>多基因 GO Annotation 查询</h1>
+          <p class="header-copy">
+            批量输入 GO 支持的 gene product ID，生成一个多行
+            <code>go-annotation</code> 视图，用于快速比较多个基因的
+            GO 注释覆盖情况。
           </p>
         </div>
-        <div class="masthead__links" aria-label="Documentation links">
-          <a href="./ribbon-multigene.html">多基因 Ribbon 页面</a>
+        <!-- <nav class="header-links" aria-label="页面链接">
+          <a href="./index.html">组件展台</a>
           <a
-            href="https://geneontology.github.io/web-components/"
+            href="https://geneontology.github.io/web-components/docs/components/annotation-ribbon"
             target="_blank"
             rel="noreferrer"
           >
-            组件文档
+            官方文档
           </a>
-          <a
-            href="https://www.npmjs.com/package/@geneontology/web-components"
-            target="_blank"
-            rel="noreferrer"
-          >
-            npm 包
-          </a>
-        </div>
+        </nav> -->
       </header>
 
-      <div class="workspace">
-        <aside class="sidebar" aria-label="组件导航">
-          <div class="sidebar__group">
-            <h2>组件</h2>
-            <nav class="component-nav">
-              <a href="#go-annotation-ribbon">go-annotation-ribbon</a>
-              <a href="#go-annotation-ribbon-strips">
-                go-annotation-ribbon-strips
-              </a>
-              <a href="#go-annotation-ribbon-table">
-                go-annotation-ribbon-table
-              </a>
-              <a href="#go-gocam-viewer">go-gocam-viewer</a>
-              <a href="#go-gocam-viewer-legend">go-gocam-viewer-legend</a>
-            </nav>
-          </div>
+      <section class="query-shell" aria-label="多基因输入和 GO Ribbon 结果">
+        <aside class="query-panel">
+          <form id="ribbon-form" class="query-form">
+            <label class="field">
+              <span>多基因输入</span>
+              <textarea
+                id="gene-input"
+                spellcheck="false"
+                autocomplete="off"
+                rows="10"
+                placeholder="HGNC:11998&#10;UniProtKB:Q9BYF1&#10;MGI:1099800"
+              >HGNC:11998
+UniProtKB:Q9BYF1
+MGI:1099800</textarea>
+            </label>
 
-          <div class="sidebar__group">
-            <h2>当前参数</h2>
-            <dl class="parameter-list">
-              <div>
-                <dt>subjects</dt>
-                <dd id="subjects-readout">HGNC:11998</dd>
-              </div>
-              <div>
-                <dt>gocam-id</dt>
-                <dd id="gocam-readout">gomodel:5b91dbd100001993</dd>
-              </div>
-              <div>
-                <dt>color-by</dt>
-                <dd id="color-readout">annotations</dd>
-              </div>
-            </dl>
-          </div>
-        </aside>
-
-        <main class="content">
-          <section class="controls-panel" aria-label="组件参数">
-            <form class="control-form" id="component-form">
-              <label class="field field--wide">
-                <span>Gene subjects</span>
-                <input
-                  id="subjects-input"
-                  type="text"
-                  autocomplete="off"
-                  spellcheck="false"
-                  value="HGNC:11998"
-                  placeholder="HGNC:11998,UniProtKB:Q9BYF1"
-                />
-              </label>
-
+            <div class="form-grid">
               <label class="field">
-                <span>GO-CAM ID</span>
-                <input
-                  id="gocam-input"
-                  type="text"
-                  autocomplete="off"
-                  spellcheck="false"
-                  value="gomodel:5b91dbd100001993"
-                />
-              </label>
-
-              <label class="field">
-                <span>Ribbon color-by</span>
-                <select id="color-input">
+                <span>颜色模式</span>
+                <select id="color-by">
                   <option value="annotations">annotations</option>
                   <option value="classes">classes</option>
                 </select>
               </label>
 
               <label class="toggle">
-                <input id="protein-binding-input" type="checkbox" checked />
-                <span>exclude-protein-binding</span>
+                <input id="exclude-protein-binding" type="checkbox" checked />
+                <span>过滤 protein binding</span>
               </label>
+            </div>
 
-              <div class="control-actions">
-                <button class="button button--primary" type="submit">
-                  Apply
-                </button>
-                <button class="button" id="reset-button" type="button">
-                  Reset examples
-                </button>
-              </div>
-            </form>
+            <div class="action-row">
+              <button class="primary-button" type="submit">
+                生成 注释Table
+              </button>
+              <button class="secondary-button" id="clear-button" type="button">
+                清空
+              </button>
+            </div>
+          </form>
 
-            <div class="quick-picks" aria-label="示例输入">
-              <button type="button" data-subjects="HGNC:11998">
-                Human TFRC
-              </button>
-              <button type="button" data-subjects="UniProtKB:Q9BYF1">
-                Human ACE2
-              </button>
-              <button type="button" data-subjects="MGI:1099800">
-                Mouse Trp53
+          <div class="example-panel" aria-label="示例基因组">
+            <h2>示例</h2>
+            <div class="example-buttons">
+              <button
+                type="button"
+                data-example="HGNC:11998&#10;UniProtKB:Q9BYF1&#10;MGI:1099800"
+              >
+                Human / Mouse set
               </button>
               <button
                 type="button"
-                data-subjects="HGNC:11998,UniProtKB:Q9BYF1,MGI:1099800"
+                data-example="SGD:S000004328&#10;FB:FBgn0035265&#10;ZFIN:ZDB-GENE-040113-2"
               >
-                Multi-subject
+                Model organisms
+              </button>
+              <button
+                type="button"
+                data-example="HGNC:11998, HGNC:11998, UniProtKB:Q9BYF1; MGI:1099800"
+              >
+                去重测试
               </button>
             </div>
+          </div>
 
-            <p class="status-line" id="status-line" aria-live="polite">
-              官方组件脚本加载后，下方区域会直接渲染真实 Web Components。
+          <div class="help-panel">
+            <h2>输入规则</h2>
+            <p>
+              支持换行、逗号、分号、Tab 和空格分隔。页面会自动去除重复 ID，
+              并保留首次出现的顺序。
             </p>
-          </section>
+            <p>
+              建议使用 GO 可识别的标识符，例如 <code>HGNC:11998</code>、
+              <code>UniProtKB:Q9BYF1</code>、<code>MGI:1099800</code>。
+            </p>
+          </div>
+        </aside>
 
-          <section class="overview" aria-label="组件总览">
+        <section class="ribbon-panel">
+          <div class="result-header">
             <div>
-              <span>5</span>
-              <strong>官方组件</strong>
+              <p class="eyebrow">当前 subjects</p>
+              <h2 id="gene-count">3 个基因</h2>
             </div>
-            <div>
-              <span>2</span>
-              <strong>组件分组</strong>
-            </div>
-            <div>
-              <span>CDN</span>
-              <strong>@geneontology/web-components@1</strong>
-            </div>
-          </section>
-
-          <section
-            class="component-section"
-            id="go-annotation-ribbon"
-            aria-labelledby="go-annotation-ribbon-title"
-          >
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">GO Annotation Ribbon</p>
-                <h2 id="go-annotation-ribbon-title">go-annotation-ribbon</h2>
-              </div>
-              <a
-                href="https://geneontology.github.io/web-components/docs/components/annotation-ribbon"
-                target="_blank"
-                rel="noreferrer"
-              >
-                文档
-              </a>
-            </div>
-            <p class="section-copy">
-              完整 Ribbon 组件，包含 GO slim 注释概览和点击后展开的注释表。
+            <p id="status" class="status" aria-live="polite">
+              已加载默认多基因示例。
             </p>
-            <pre><code id="code-ribbon"></code></pre>
-            <div class="live-frame live-frame--wide">
-              <go-annotation-ribbon
-                id="demo-ribbon"
-                subjects="HGNC:11998"
-                color-by="annotations"
-                exclude-protein-binding="true"
-                subject-open-new-tab="true"
-              ></go-annotation-ribbon>
-            </div>
-          </section>
+          </div>
 
-          <section
-            class="component-section"
-            id="go-annotation-ribbon-strips"
-            aria-labelledby="go-annotation-ribbon-strips-title"
-          >
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">GO Annotation Ribbon</p>
-                <h2 id="go-annotation-ribbon-strips-title">
-                  go-annotation-ribbon-strips
-                </h2>
-              </div>
-              <a
-                href="https://geneontology.github.io/web-components/docs/components/annotation-ribbon-strips"
-                target="_blank"
-                rel="noreferrer"
-              >
-                文档
-              </a>
-            </div>
-            <p class="section-copy">
-              Ribbon 的条带区域，可用于只展示 GO slim 分组矩阵。
-            </p>
-            <pre><code id="code-strips"></code></pre>
-            <div class="live-frame live-frame--wide">
-              <go-annotation-ribbon-strips
-                id="demo-strips"
-                subjects="HGNC:11998"
-                color-by="annotations"
-                exclude-protein-binding="true"
-                subject-open-new-tab="true"
-              ></go-annotation-ribbon-strips>
-            </div>
-          </section>
+          <div class="chip-list" id="gene-chips" aria-label="当前基因 ID"></div>
 
-          <section
-            class="component-section"
-            id="go-annotation-ribbon-table"
-            aria-labelledby="go-annotation-ribbon-table-title"
-          >
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">GO Annotation Ribbon</p>
-                <h2 id="go-annotation-ribbon-table-title">
-                  go-annotation-ribbon-table
-                </h2>
-              </div>
-              <a
-                href="https://geneontology.github.io/web-components/docs/components/annotation-ribbon-table"
-                target="_blank"
-                rel="noreferrer"
-              >
-                文档
-              </a>
-            </div>
-            <p class="section-copy">
-              Ribbon 的注释明细表组件；这里直接用同一组 subjects 和 GO slim
-              根节点演示表格渲染。
-            </p>
-            <pre><code id="code-table"></code></pre>
-            <div class="live-frame live-frame--table">
-              <go-annotation-ribbon-table
-                id="demo-table"
-                subjects="HGNC:11998"
-                slims="GO:0008150,GO:0003674,GO:0005575"
-                color-by="annotations"
-                exclude-protein-binding="true"
-                subject-open-new-tab="true"
-              ></go-annotation-ribbon-table>
-            </div>
-          </section>
-
-          <section
-            class="component-section"
-            id="go-gocam-viewer"
-            aria-labelledby="go-gocam-viewer-title"
-          >
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">GO-CAM Viewer</p>
-                <h2 id="go-gocam-viewer-title">go-gocam-viewer</h2>
-              </div>
-              <a
-                href="https://geneontology.github.io/web-components/docs/components/gocam-viewer"
-                target="_blank"
-                rel="noreferrer"
-              >
-                文档
-              </a>
-            </div>
-            <p class="section-copy">
-              GO-CAM 模型图查看器，使用 gocam-id 属性加载指定模型。
-            </p>
-            <pre><code id="code-gocam"></code></pre>
-            <div class="live-frame live-frame--viewer">
-              <go-gocam-viewer
-                id="demo-gocam"
-                gocam-id="gomodel:5b91dbd100001993"
-              ></go-gocam-viewer>
-            </div>
-          </section>
-
-          <section
-            class="component-section"
-            id="go-gocam-viewer-legend"
-            aria-labelledby="go-gocam-viewer-legend-title"
-          >
-            <div class="section-heading">
-              <div>
-                <p class="section-kicker">GO-CAM Viewer</p>
-                <h2 id="go-gocam-viewer-legend-title">
-                  go-gocam-viewer-legend
-                </h2>
-              </div>
-              <a
-                href="https://geneontology.github.io/web-components/docs/components/gocam-viewer-legend"
-                target="_blank"
-                rel="noreferrer"
-              >
-                文档
-              </a>
-            </div>
-            <p class="section-copy">
-              GO-CAM Viewer 图例组件，可单独放在页面侧栏或模型图附近。
-            </p>
-            <pre><code id="code-legend"></code></pre>
-            <div class="live-frame live-frame--legend">
-              <go-gocam-viewer-legend
-                id="demo-gocam-legend"
-              ></go-gocam-viewer-legend>
-            </div>
-          </section>
-        </main>
-      </div>
-    </div>
+          <div class="component-frame">
+            <go-annotation-ribbon
+              id="multi-gene-ribbon"
+              subjects="HGNC:11998,UniProtKB:Q9BYF1,MGI:1099800"
+              color-by="annotations"
+              exclude-protein-binding="true"
+              subject-open-new-tab="true"
+            ></go-annotation-ribbon>
+          </div>
+        </section>
+      </section>
+    </main>
   </body>
 </html>

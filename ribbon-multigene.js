@@ -101,7 +101,7 @@ exampleButtons.forEach((button) => {
 });
 
 customElements.whenDefined("go-annotation-ribbon").then(() => {
-  setStatus("官方 go-annotation-ribbon 已加载，默认多基因示例正在请求 GO API 数据。");
+  setStatus("官方 go-annotation 已加载，默认多基因示例正在请求 GO API 数据。");
 });
 
 window.addEventListener("error", (event) => {

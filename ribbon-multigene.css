@@ -323,7 +323,7 @@ input[type="checkbox"] {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #ffffff;
-  padding: 18px;
+  padding: 36px 18px 18px;
 }
 
 go-annotation-ribbon {
@@ -331,18 +331,18 @@ go-annotation-ribbon {
   min-width: 760px;
   --link-color: var(--accent-dark);
   --cell-height: 28px;
-  --cell-width: 34px;
+  --cell-width: 28px;
   --cell-border-color: #d1ded9;
   --cell-border-width: 1px;
   --cell-hovered-border-color: var(--accent);
-  --cell-selected-border-color: var(--accent-dark);
+  --cell-selected-border-color: var(--danger);
   --cell-selected-border-width: 2px;
   --max-color: var(--blue);
   --min-color: #ffffff;
   --subject-width: 170px;
   --subject-padding: 8px 10px;
   --subject-color: #18302b;
-  --group-height: 42px;
+  --group-height: 250px;
   --group-selected-color: var(--accent-dark);
   --table-border: 1px solid #d7e3df;
   --table-header-background-color: #eef7f4;
@@ -399,6 +399,6 @@ go-annotation-ribbon {
   }
 
   .component-frame {
-    padding: 12px;
+    padding: 40px 12px 12px;
   }
 }
